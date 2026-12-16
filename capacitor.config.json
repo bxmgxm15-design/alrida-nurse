@@ -1,6 +1,6 @@
 {
   "appId": "com.alrida.nurse",
-  "appName": "عيادة الرضا",
+  "appName": "الرضا للممرض",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
