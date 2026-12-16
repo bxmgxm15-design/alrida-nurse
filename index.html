@@ -621,6 +621,10 @@
             <span class="text-xs text-teal-800 font-semibold">الإجراءات المتاحة</span>
             <p id="stat-procs" class="text-2xl font-extrabold text-teal-800 mt-1">0</p>
           </div>
+          <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 shadow-sm">
+            <span class="text-xs text-sky-800 font-semibold">أجهزة المرضى (المفعّلة للإشعارات)</span>
+            <p id="stat-patient-devices" class="text-2xl font-extrabold text-sky-800 mt-1">0</p>
+          </div>
         </div>
 
         <!-- Global Save & Sync Button in Control Panel -->
@@ -1384,6 +1388,7 @@
           </div>
         `).join('');
         document.getElementById('stat-procs').textContent = state.procedures.length;
+        const devEl = document.getElementById('stat-patient-devices'); if (devEl) devEl.textContent = Object.keys((state.fcmTokens && state.fcmTokens.patients) || {}).length;
       }
 
       function renderNurses() {
