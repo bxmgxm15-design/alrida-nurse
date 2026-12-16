@@ -103,11 +103,6 @@
           <span class="text-slate-500 font-medium">توقيت المنطقة (سوريا)</span>
           <span id="syria-clock" class="font-bold text-teal-800">--:--</span>
         </div>
-        <button type="button" id="btn-enable-sys-notifs"
-                class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
-          <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">تفعيل التنبيهات</span>
-        </button>
         <a id="header-call-btn" href="tel:0938666608"
            class="bg-teal-700 hover:bg-teal-800 text-white px-2.5 py-2 rounded-xl text-xs font-bold hidden sm:flex items-center gap-1 shadow-sm transition">
           <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
@@ -748,14 +743,23 @@
               </div>
               <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold">حفظ التعديلات</button>
             </form>
-            <div class="border-t border-slate-100 pt-3 mt-2">
-              <form id="admin-change-pwd-form" class="flex flex-wrap items-end gap-2">
-                <div class="flex-1 min-w-[160px]">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">تعديل كلمة المرور (بدون كلمة سر قديمة)</label>
-                  <input id="admin-new-password" type="text" inputmode="numeric" required placeholder="أدخل الرمز الرقمي الجديد"
-                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500" />
+            <div class="border-t border-slate-100 pt-3 mt-2 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-slate-800">حماية كلمة المرور (عبر كود تلغرام فقط)</p>
+                  <p class="text-[11px] text-slate-500">لا يمكن تعديل كلمة المرور من اللوحة إلا بعد التحقق بكود يُرسل إلى حسابك على التلغرام</p>
                 </div>
-                <button type="submit" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs font-bold">حفظ كلمة المرور</button>
+                <button type="button" id="btn-send-pwd-otp" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>طلب كود تغيير كلمة المرور</span>
+                </button>
+              </div>
+              <form id="admin-otp-change-pwd-form" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="admin-pwd-otp-input" type="text" inputmode="numeric" required placeholder="أدخل الكود المرسل إلى تلغرام" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center font-mono" />
+                  <input id="admin-new-password" type="password" required placeholder="كلمة المرور الجديدة" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                </div>
+                <button type="submit" class="w-full bg-teal-700 hover:bg-teal-800 text-white py-2 rounded-xl text-xs font-bold">تأكيد الكود وحفظ كلمة المرور الجديدة</button>
               </form>
             </div>
             <div class="border-t border-slate-100 pt-3 mt-2">
@@ -778,24 +782,39 @@
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <i data-lucide="send" class="w-5 h-5 text-sky-600"></i>
-              <span>إشعارات التلجرام ولوحة التحكم</span>
+              <span>إشعارات التلجرام والإشعارات الفورية</span>
             </h3>
             <div class="space-y-3 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Telegram Bot Token</label>
-                <input id="tg-token-input" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-700" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">معرف المحادثة (Telegram Chat ID)</label>
-                <div class="flex gap-2">
-                  <input id="tg-chat-id-input" type="text" placeholder="أدخل Chat ID أو اضغط جلب تلقائي" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-                  <button type="button" id="btn-fetch-tg-chatid" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-2 rounded-xl font-bold">جلب تلقائي</button>
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-sky-900">معلومات بوت التلجرام (مقفلة ومحمية بكود الموافقة)</span>
+                  <button type="button" id="btn-unlock-tg-otp" class="bg-sky-700 hover:bg-sky-800 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold">طلب كود لتعديل البوت</button>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">أرسل رسالة للبوت على تلجرام ثم اضغط "جلب تلقائي" لربط الإشعارات بحسابك.</p>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Telegram Bot Token</label>
+                  <input id="tg-token-input" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-[11px] text-slate-700" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">معرف المحادثة (Telegram Chat ID)</label>
+                  <input id="tg-chat-id-input" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-xs text-slate-700" />
+                </div>
+                <div id="tg-otp-unlock-box" class="hidden pt-2 border-t border-sky-200 space-y-2">
+                  <div class="flex gap-2">
+                    <input id="tg-unlock-otp-input" type="text" inputmode="numeric" placeholder="أدخل كود الموافقة المرسل لتلغرام" class="flex-1 rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs text-center font-mono" />
+                    <button type="button" id="btn-verify-tg-otp" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl font-bold">تأكيد وفتح التعديل</button>
+                  </div>
+                </div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" id="btn-save-tg" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl font-bold">حفظ إعدادات التلجرام</button>
-                <button type="button" id="btn-test-tg" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-4 py-2 rounded-xl font-bold">اختبار إرسال إشعار</button>
+                <button type="button" id="btn-save-tg" class="hidden bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl font-bold">حفظ تعديل التلجرام</button>
+                <button type="button" id="btn-test-tg" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-4 py-2 rounded-xl font-bold">اختبار إرسال إشعار تلغرام</button>
+              </div>
+              <div class="border-t border-slate-100 pt-3 space-y-2">
+                <label class="block font-bold text-slate-700">رابط خادم الإشعارات الفورية (Netlify / Worker)</label>
+                <div class="flex gap-2">
+                  <input id="admin-push-url" type="url" dir="ltr" placeholder="https://alrida-push.netlify.app" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+                  <button type="button" id="btn-save-push-url" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-2 rounded-xl font-bold">حفظ الرابط</button>
+                </div>
               </div>
             </div>
             <div class="border-t border-slate-100 pt-3">
@@ -948,10 +967,10 @@
       const STORAGE_KEY = 'alrida_nursing_platform_v1';
       const DEFAULT_STATE = {
         password: 'nursyahya',
-        pushServerUrl: '',
+        pushServerUrl: 'https://alrida-push.netlify.app',
         fcmTokens: { nurses: [], patients: {} },
         telegramToken: '9097536344:AAEm-vf6Oi8PW1NglyC7wCvvGAbdKQGT_pA',
-        telegramChatId: '',
+        telegramChatId: '@yahyanursbot',
         ownership: {
           nurseName: 'يحيى حسان نشاب',
           phone: '0938666608',
@@ -1042,6 +1061,8 @@
         const localProfile = state.patientProfile;
         if (cloudData.password) state.password = cloudData.password;
         if (cloudData.telegramToken) state.telegramToken = cloudData.telegramToken;
+        if (cloudData.pushServerUrl) state.pushServerUrl = cloudData.pushServerUrl;
+        if (!state.pushServerUrl) state.pushServerUrl = 'https://alrida-push.netlify.app';
         if (typeof cloudData.telegramChatId === 'string') state.telegramChatId = cloudData.telegramChatId;
         const prevNotifCount = (state.patientNotifications.length + state.nurseNotifications.length);
         if (cloudData.nurseLight) state.nurseLight = cloudData.nurseLight;
@@ -1303,6 +1324,7 @@
         document.getElementById('own-footer').value = o.footerText;
         document.getElementById('own-bio').value = o.bio;
         document.getElementById('tg-token-input').value = state.telegramToken;
+        const pUrlInp = document.getElementById('admin-push-url'); if (pUrlInp) pUrlInp.value = state.pushServerUrl || '';
         document.getElementById('tg-chat-id-input').value = state.telegramChatId || '';
       }
 
@@ -2014,16 +2036,38 @@
         }
       });
 
-      // Admin: Change Password directly (no old password required)
-      document.getElementById('admin-change-pwd-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const newPwd = document.getElementById('admin-new-password').value.trim();
-        if (!newPwd) return;
-        state.password = newPwd;
-        document.getElementById('admin-new-password').value = '';
-        saveState();
-        showToast('تم تحديث كلمة المرور بنجاح إلى: ' + newPwd, 'success');
-      });
+      // Admin: Change Password ONLY via Telegram OTP
+      let adminPwdOtp = '';
+      const btnSendPwdOtp = document.getElementById('btn-send-pwd-otp');
+      if (btnSendPwdOtp) {
+        btnSendPwdOtp.addEventListener('click', async () => {
+          adminPwdOtp = String(Math.floor(100000 + Math.random() * 900000));
+          document.getElementById('admin-otp-change-pwd-form').classList.remove('hidden');
+          const r = await sendTelegramMessage(`🔐 كود الموافقة لتغيير كلمة مرور منصة الرضا: <b>${adminPwdOtp}</b>`);
+          if (r.ok) showToast('تم إرسال كود الموافقة إلى حسابك على التلغرام', 'success');
+          else showToast('تعذر الإرسال لتلغرام، تأكد من تفعيل البوت @yahyanursbot', 'warning');
+        });
+      }
+      const otpPwdForm = document.getElementById('admin-otp-change-pwd-form');
+      if (otpPwdForm) {
+        otpPwdForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = document.getElementById('admin-pwd-otp-input').value.trim();
+          const newPwd = document.getElementById('admin-new-password').value.trim();
+          if (!adminPwdOtp || code !== adminPwdOtp) {
+            showToast('كود التلغرام غير صحيح', 'error');
+            return;
+          }
+          if (!newPwd) return;
+          state.password = newPwd;
+          adminPwdOtp = '';
+          document.getElementById('admin-pwd-otp-input').value = '';
+          document.getElementById('admin-new-password').value = '';
+          otpPwdForm.classList.add('hidden');
+          saveState();
+          showToast('تم التحقق من الكود وتحديث كلمة المرور بنجاح', 'success');
+        });
+      }
 
       // Admin: Ownership Form
       document.getElementById('admin-ownership-form').addEventListener('submit', (e) => {
@@ -2038,41 +2082,69 @@
         showToast('تم حفظ معلومات الملكية والممرض بنجاح', 'success');
       });
 
-      // Admin: Telegram Chat ID Auto-Detect & Test
-      document.getElementById('btn-fetch-tg-chatid').addEventListener('click', async () => {
-        try {
-          const res = await fetch(`https://api.telegram.org/bot${state.telegramToken}/getUpdates`);
-          const data = await res.json();
-          if (data.ok && data.result && data.result.length) {
-            const last = data.result[data.result.length - 1];
-            const chatId = (last.message && last.message.chat && last.message.chat.id) || (last.callback_query && last.callback_query.message.chat.id);
-            if (chatId) {
-              state.telegramChatId = String(chatId);
-              document.getElementById('tg-chat-id-input').value = state.telegramChatId;
-              saveState();
-              showToast('تم جلب Chat ID بنجاح: ' + chatId, 'success');
-              return;
-            }
+      // Admin: Locked Telegram Settings (Unlock only via Telegram OTP) + Push URL Save
+      let tgUnlockOtp = '';
+      let tgEditingUnlocked = false;
+      const btnUnlockTg = document.getElementById('btn-unlock-tg-otp');
+      if (btnUnlockTg) {
+        btnUnlockTg.addEventListener('click', async () => {
+          tgUnlockOtp = String(Math.floor(100000 + Math.random() * 900000));
+          document.getElementById('tg-otp-unlock-box').classList.remove('hidden');
+          const r = await sendTelegramMessage(`🛡️ كود الموافقة لتعديل إعدادات بوت التلجرام: <b>${tgUnlockOtp}</b>`);
+          if (r.ok) showToast('تم إرسال كود الموافقة إلى حسابك على التلغرام', 'success');
+          else showToast('تعذر الإرسال لتلغرام، تأكد من بدء محادثة مع البوت أولاً', 'warning');
+        });
+      }
+      const btnVerifyTgOtp = document.getElementById('btn-verify-tg-otp');
+      if (btnVerifyTgOtp) {
+        btnVerifyTgOtp.addEventListener('click', () => {
+          const code = document.getElementById('tg-unlock-otp-input').value.trim();
+          if (!tgUnlockOtp || code !== tgUnlockOtp) {
+            showToast('كود الموافقة غير صحيح', 'error');
+            return;
           }
-          showToast('لم يتم العثور على رسائل جديدة. أرسل /start للبوت على تلجرام أولاً.', 'warning');
-        } catch (err) {
-          showToast('تعذر الاتصال بتلجرام من المتصفح، يمكنك إدخال Chat ID يدوياً.', 'warning');
-        }
-      });
+          tgEditingUnlocked = true;
+          const tokEl = document.getElementById('tg-token-input');
+          const chatEl = document.getElementById('tg-chat-id-input');
+          tokEl.removeAttribute('readonly'); tokEl.classList.remove('bg-slate-100'); tokEl.classList.add('bg-white');
+          chatEl.removeAttribute('readonly'); chatEl.classList.remove('bg-slate-100'); chatEl.classList.add('bg-white');
+          document.getElementById('btn-save-tg').classList.remove('hidden');
+          document.getElementById('tg-otp-unlock-box').classList.add('hidden');
+          document.getElementById('tg-unlock-otp-input').value = '';
+          showToast('تم التحقق! يمكنك الآن تعديل معلومات البوت وحفظها', 'success');
+        });
+      }
 
       document.getElementById('btn-save-tg').addEventListener('click', () => {
+        if (!tgEditingUnlocked) {
+          showToast('يلزم التحقق بكود التلغرام أولاً لتعديل معلومات البوت', 'error');
+          return;
+        }
+        state.telegramToken = document.getElementById('tg-token-input').value.trim();
         state.telegramChatId = document.getElementById('tg-chat-id-input').value.trim();
+        tgEditingUnlocked = false;
+        tgUnlockOtp = '';
+        document.getElementById('tg-token-input').setAttribute('readonly', 'readonly');
+        document.getElementById('tg-chat-id-input').setAttribute('readonly', 'readonly');
+        document.getElementById('btn-save-tg').classList.add('hidden');
         saveState();
-        showToast('تم حفظ إعدادات التلجرام', 'success');
+        showToast('تم حفظ إعدادات التلجرام الجديدة وإعادة قفلها', 'success');
       });
 
       document.getElementById('btn-test-tg').addEventListener('click', async () => {
-        state.telegramChatId = document.getElementById('tg-chat-id-input').value.trim();
-        saveState();
         const r = await sendTelegramMessage('✅ رسالة اختبار من منصة الرضا للرعاية التمريضية — الإشعارات تعمل بنجاح!');
         if (r.ok) showToast('تم إرسال إشعار الاختبار إلى تلجرام!', 'success');
-        else showToast('يرجى التأكد من إدخال Chat ID الصحيح وتفعيل البوت.', 'warning');
+        else showToast('تعذر الإرسال، تأكد من إرسال /start للبوت @yahyanursbot.', 'warning');
       });
+
+      const btnSavePushUrl = document.getElementById('btn-save-push-url');
+      if (btnSavePushUrl) {
+        btnSavePushUrl.addEventListener('click', () => {
+          state.pushServerUrl = document.getElementById('admin-push-url').value.trim();
+          saveState();
+          showToast('تم حفظ رابط خادم الإشعارات الفورية ومزامنته', 'success');
+        });
+      }
 
       // Telegram Password Recovery Modal
       const recModal = document.getElementById('recovery-modal');
@@ -2105,7 +2177,7 @@
           adminUnlocked = true;
           document.getElementById('nurse-auth-gate').classList.add('hidden');
           document.getElementById('nurse-workspace').classList.remove('hidden');
-          
+          setNurseNavVisible(true);
           recModal.classList.add('hidden');
           recModal.classList.remove('flex');
           showToast('تم التحقق من الكود وفتح الجلسة! كلمة المرور: ' + state.password, 'success');
@@ -2255,32 +2327,6 @@
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      const notifBtn = document.getElementById('btn-enable-sys-notifs');
-      if (notifBtn) {
-        const updateNotifBtnState = () => {
-          if ('Notification' in window && Notification.permission === 'granted') {
-            notifBtn.className = 'bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1';
-            const sp = notifBtn.querySelector('span');
-            if (sp) sp.textContent = 'التنبيهات مفعّلة';
-          }
-        };
-        updateNotifBtnState();
-        notifBtn.addEventListener('click', async () => {
-          if (!('Notification' in window)) {
-            showToast('يرجى تثبيت نسخة PWABuilder APK لتفعيل إشعارات النظام.', 'warning');
-            return;
-          }
-          const perm = await Notification.requestPermission();
-          if (perm === 'granted') {
-            updateNotifBtnState();
-            triggerSystemNotification('منصة الرضا للتمريض', 'تم تفعيل الإشعارات الخارجية بنجاح!');
-            showToast('تم تفعيل الإشعارات الخارجية بنجاح', 'success');
-          } else {
-            showToast('يرجى السماح بالإشعارات من إعدادات الهاتف.', 'warning');
-          }
-        });
       }
 
       // Patient Sent Orders: Read All & Delete All
