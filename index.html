@@ -1005,6 +1005,26 @@
         adminNotifications: []
       };
 
+      const FIXED_PRIMARY_NURSE = {
+        id: 'n1',
+        name: 'يحيى حسان نشاب',
+        specialty: 'خريج جامعة حلب — ممرض رئيسي',
+        phone: '0938666608'
+      };
+
+      function enforceFixedPrimaryNurse(nursesList) {
+        const list = Array.isArray(nursesList) ? nursesList.filter(x => x && x.id !== 'n1') : [];
+        const existingN1 = Array.isArray(nursesList) ? nursesList.find(x => x && x.id === 'n1') : null;
+        return [{
+          id: 'n1',
+          name: FIXED_PRIMARY_NURSE.name,
+          specialty: FIXED_PRIMARY_NURSE.specialty,
+          phone: FIXED_PRIMARY_NURSE.phone,
+          available: existingN1 ? Boolean(existingN1.available) : true,
+          locked: true
+        }, ...list];
+      }
+
       let state = loadState();
       let currentOrderFilter = 'all';
       let nurseUnlocked = false;
@@ -1014,11 +1034,19 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          if (!raw) {
+            const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            s.nurses = enforceFixedPrimaryNurse(s.nurses);
+            return s;
+          }
           const parsed = JSON.parse(raw);
-          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          const s = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          s.nurses = enforceFixedPrimaryNurse(s.nurses);
+          return s;
         } catch (e) {
-          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          s.nurses = enforceFixedPrimaryNurse(s.nurses);
+          return s;
         }
       }
 
@@ -1051,7 +1079,7 @@
           appUpdate: state.appUpdate,
           ownership: state.ownership,
           procedures: state.procedures,
-          nurses: state.nurses,
+          nurses: enforceFixedPrimaryNurse(state.nurses),
           orders: state.orders,
           patientNotifications: state.patientNotifications,
           nurseNotifications: state.nurseNotifications,
@@ -1075,7 +1103,8 @@
         if (cloudData.appUpdate) state.appUpdate = cloudData.appUpdate;
         if (cloudData.ownership) state.ownership = cloudData.ownership;
         if (Array.isArray(cloudData.procedures)) state.procedures = cloudData.procedures;
-        if (Array.isArray(cloudData.nurses)) state.nurses = cloudData.nurses;
+        if (Array.isArray(cloudData.nurses)) state.nurses = enforceFixedPrimaryNurse(cloudData.nurses);
+        else state.nurses = enforceFixedPrimaryNurse(state.nurses);
         state.orders = Array.isArray(cloudData.orders) ? cloudData.orders : [];
         state.patientNotifications = Array.isArray(cloudData.patientNotifications) ? cloudData.patientNotifications : [];
         state.nurseNotifications = Array.isArray(cloudData.nurseNotifications) ? cloudData.nurseNotifications : [];
@@ -1419,10 +1448,11 @@
               ${n.phone ? `<span class="text-teal-700 font-bold mr-2" dir="ltr">(${n.phone})</span>` : ''}
             </div>
             <div class="flex items-center gap-2">
+              ${n.id === 'n1' ? `<span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[10px]">ثابت (غير قابل للتعديل)</span>` : ''}
               <button data-toggle-nurse="${n.id}" class="px-2 py-1 rounded-lg font-bold ${n.available ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
                 ${n.available ? 'متاح' : 'غير متاح'}
               </button>
-              <button data-del-nurse="${n.id}" class="text-rose-600 font-bold">حذف</button>
+              ${n.id === 'n1' ? '' : `<button data-del-nurse="${n.id}" class="text-rose-600 font-bold">حذف</button>`}
             </div>
           </div>
         `).join('');
@@ -2018,10 +2048,7 @@
         if (ownClinic) state.ownership.clinic = ownClinic;
         if (ownFooter) state.ownership.footerText = ownFooter;
         if (ownBio) state.ownership.bio = ownBio;
-        if (state.nurses[0]) {
-          state.nurses[0].name = state.ownership.nurseName;
-          state.nurses[0].phone = state.ownership.phone;
-        }
+        state.nurses = enforceFixedPrimaryNurse(state.nurses);
         const tgChat = document.getElementById('tg-chat-id-input').value.trim();
         if (tgChat) state.telegramChatId = tgChat;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
@@ -2039,7 +2066,11 @@
         }
         const delBtn = e.target.closest('[data-del-nurse]');
         if (delBtn) {
-          state.nurses = state.nurses.filter(x => x.id !== delBtn.dataset.delNurse);
+          if (delBtn.dataset.delNurse === 'n1') {
+            showToast('معلومات الممرض الرئيسي ثابتة ولا يمكن حذفها', 'warning');
+            return;
+          }
+          state.nurses = enforceFixedPrimaryNurse(state.nurses.filter(x => x.id !== delBtn.dataset.delNurse));
           saveState(); renderAll();
         }
       });
@@ -2085,7 +2116,7 @@
         state.ownership.clinic = document.getElementById('own-clinic').value.trim();
         state.ownership.footerText = document.getElementById('own-footer').value.trim();
         state.ownership.bio = document.getElementById('own-bio').value.trim();
-        if (state.nurses[0]) state.nurses[0].name = state.ownership.nurseName;
+        state.nurses = enforceFixedPrimaryNurse(state.nurses);
         saveState(); renderAll();
         showToast('تم حفظ معلومات الملكية والممرض بنجاح', 'success');
       });
@@ -2139,7 +2170,14 @@
       document.getElementById('btn-test-tg').addEventListener('click', async () => {
         const r = await sendTelegramMessage('✅ رسالة اختبار من منصة الرضا للرعاية التمريضية — الإشعارات تعمل بنجاح!');
         if (r.ok) showToast('تم إرسال إشعار الاختبار إلى تلجرام!', 'success');
-        else showToast('تعذر الإرسال، تأكد من إرسال /start للبوت @yahyanursbot.', 'warning');
+        else {
+          const cid = (state.telegramChatId || '').trim();
+          if (cid.startsWith('@') && cid.toLowerCase().endsWith('bot')) {
+            showToast(`لا يمكن الإرسال إلى بوت (${cid}). أدخل رقم Chat ID الشخصي من @userinfobot وأرسل /start لبوتك.`, 'error');
+          } else {
+            showToast('تعذر الإرسال، تأكد من صحة Token ورقم Chat ID وإرسال /start للبوت.', 'warning');
+          }
+        }
       });
 
       const btnSavePushUrl = document.getElementById('btn-save-push-url');
