@@ -1,15 +1,11 @@
 {
-  "appId": "com.alrida.nurse",
-  "appName": "عيادة الرضا",
+  "appId": "com.yahyanashab.nursinglibrary",
+  "appName": "مكتبة الطلبة",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
+  "android": {
+    "allowMixedContent": true
   },
   "plugins": {
-    "LocalNotifications": {
-      "smallIcon": "ic_launcher",
-      "iconColor": "#0f766e"
-    },
     "PushNotifications": {
       "presentationOptions": [
         "badge",
